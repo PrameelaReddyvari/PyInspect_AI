@@ -1,5 +1,5 @@
 
-from flask import Flask, request, jsonify, render_template
+from flask import Flask, request, jsonify, render_template, send_file
 
 from code_checker import analyze_code
 from ai_service import explain_code_issues
@@ -7,6 +7,11 @@ from execution_tracker import analyze_execution
 from practice_generator import detect_concepts, generate_practice_questions
 from quality_scorer import calculate_quality_score
 from bug_predictor import predict_bugs
+from complexity_analyzer import analyze_complexity
+from code_comparator import compare_code
+from flask import send_file
+from report_generator import generate_pdf_report
+
 
 app = Flask(__name__)
 
@@ -210,16 +215,13 @@ def practice():
         return error_response, status_code
 
     try:
-        # Detect concepts from the submitted code
         detected = detect_concepts(source_code)
 
-        # Extract the actual concepts list
         if isinstance(detected, dict):
             concepts = detected.get("concepts", [])
         else:
             concepts = detected
 
-        # Generate questions using the concepts list
         questions = generate_practice_questions(concepts)
 
         return jsonify({
@@ -271,6 +273,162 @@ def bug_predict():
             "message": "Bug prediction failed. Check the terminal."
         }), 500
 
+
+# ========================================
+# FEATURE 7: CODE COMPLEXITY ANALYZER
+# ========================================
+
+@app.route("/api/complexity", methods=["POST"])
+def analyze_code_complexity():
+
+    source_code, error_response, status_code = get_source_code()
+
+    if error_response:
+        return error_response, status_code
+
+    try:
+        result = analyze_complexity(source_code)
+
+        if not isinstance(result, dict):
+            return jsonify({
+                "success": False,
+                "error": "Invalid complexity analyzer response."
+            }), 500
+
+        if not result.get("success"):
+            return jsonify(result), 422
+
+        return jsonify(result), 200
+
+    except Exception:
+        app.logger.exception("Complexity analysis failed")
+
+        return jsonify({
+            "success": False,
+            "error": "Complexity analysis failed. Check the Flask terminal."
+        }), 500
+
+
+# ========================================
+# FEATURE 8: CODE COMPARISON TOOL
+# ========================================
+
+@app.route("/api/compare", methods=["POST"])
+def compare():
+
+    try:
+        data = request.get_json(silent=True)
+
+        if not isinstance(data, dict):
+            return jsonify({
+                "success": False,
+                "error": "Invalid request."
+            }), 400
+
+        code1 = data.get("code1", "")
+        code2 = data.get("code2", "")
+
+        if not isinstance(code1, str) or not isinstance(code2, str):
+            return jsonify({
+                "success": False,
+                "error": "Both code inputs must be text."
+            }), 400
+
+        code1 = code1.strip()
+        code2 = code2.strip()
+
+        if not code1 or not code2:
+            return jsonify({
+                "success": False,
+                "error": "Please enter both Python programs."
+            }), 400
+
+        if len(code1) + len(code2) > 50000:
+            return jsonify({
+                "success": False,
+                "error": "Combined code exceeds the 50 KB limit."
+            }), 413
+
+        result = compare_code(code1, code2)
+
+        if not isinstance(result, dict):
+            return jsonify({
+                "success": False,
+                "error": "Invalid code comparison response."
+            }), 500
+
+        if not result.get("success"):
+            return jsonify(result), 422
+
+        return jsonify(result), 200
+
+    except Exception:
+        app.logger.exception("Code comparison failed")
+
+        return jsonify({
+            "success": False,
+            "error": "Code comparison failed. Check the Flask terminal."
+        }), 500
+
+# ========================================
+# FEATURE 9: DOWNLOAD ANALYSIS REPORT
+# ========================================
+
+@app.route("/api/download-report", methods=["POST"])
+def download_report():
+
+    try:
+        data = request.get_json(silent=True)
+
+        if not isinstance(data, dict):
+            return jsonify({
+                "success": False,
+                "error": "Invalid request."
+            }), 400
+
+        source_code = data.get("code", "")
+
+        if not isinstance(source_code, str) or not source_code.strip():
+            return jsonify({
+                "success": False,
+                "error": "Please enter Python code first."
+            }), 400
+
+        source_code = source_code.strip()
+
+        if len(source_code) > 50000:
+            return jsonify({
+                "success": False,
+                "error": "Code exceeds the 50 KB limit."
+            }), 413
+
+        analysis_results = analyze_code(source_code)
+        quality_results = calculate_quality_score(source_code)
+        complexity_results = analyze_complexity(source_code)
+        bug_results = predict_bugs(source_code)
+
+        pdf_buffer = generate_pdf_report(
+            source_code,
+            analysis_results,
+            quality_results,
+            complexity_results,
+            bug_results
+        )
+
+        return send_file(
+            pdf_buffer,
+            mimetype="application/pdf",
+            as_attachment=True,
+            download_name="PyInspect_AI_Analysis_Report.pdf"
+        )
+
+    except Exception:
+        app.logger.exception("PDF report generation failed")
+
+        return jsonify({
+            "success": False,
+            "error": "Could not generate the PDF report. Check the Flask terminal."
+        }), 500
 
 # ========================================
 # ERROR HANDLERS

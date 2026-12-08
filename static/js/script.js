@@ -1,4 +1,3 @@
-
 // ========================================
 // COMMON HELPER FUNCTIONS
 // ========================================
@@ -37,7 +36,6 @@ function createElement(tag, text, parent, className = "") {
     return element;
 }
 
-// Convert strings, arrays and objects into readable text.
 function formatValue(value) {
     if (value === null || value === undefined) {
         return "Not available";
@@ -138,7 +136,6 @@ async function analyzeCode() {
             return;
         }
 
-        // app.py returns the analysis inside data.analysis
         const analysis = data.analysis || data;
 
         if (analysis.syntax && !analysis.syntax.success) {
@@ -256,7 +253,6 @@ async function explainWithAI() {
         if (typeof explanation === "string") {
             explanationText = explanation;
         } else if (explanation && typeof explanation === "object") {
-            // Handle common AI response structures.
             explanationText =
                 explanation.explanation ||
                 explanation.text ||
@@ -284,7 +280,6 @@ async function explainWithAI() {
         hideLoading(button, "Explain with AI");
     }
 }
-
 
 // ========================================
 // FEATURE 3: COMPLETE CODE QUALITY REPORT
@@ -317,7 +312,6 @@ async function checkCodeQuality() {
             return;
         }
 
-        // app.py returns the report inside data.quality
         const report = data.quality || data;
 
         createElement(
@@ -326,7 +320,6 @@ async function checkCodeQuality() {
             results
         );
 
-        // Support different common score field names.
         const score =
             report.score ??
             report.quality_score ??
@@ -334,11 +327,7 @@ async function checkCodeQuality() {
             report.overall_score ??
             "N/A";
 
-        createElement(
-            "h1",
-            `${score} / 100`,
-            results
-        );
+        createElement("h1", `${score} / 100`, results);
 
         const rating =
             report.rating ??
@@ -353,11 +342,7 @@ async function checkCodeQuality() {
         );
 
         // Category-wise analysis
-        createElement(
-            "h3",
-            "Category-wise Analysis",
-            results
-        );
+        createElement("h3", "Category-wise Analysis", results);
 
         const breakdown =
             report.breakdown ||
@@ -385,11 +370,7 @@ async function checkCodeQuality() {
         }
 
         // Code statistics
-        createElement(
-            "h3",
-            "Code Statistics",
-            results
-        );
+        createElement("h3", "Code Statistics", results);
 
         const statistics =
             report.statistics ||
@@ -467,7 +448,6 @@ async function checkCodeQuality() {
             results
         );
 
-        // Show complete report in the browser console for debugging.
         console.log("Complete quality report:", report);
 
     } catch (error) {
@@ -772,3 +752,309 @@ async function predictBugs() {
         hideLoading(button, "Smart Bug Predictor");
     }
 }
+
+// ========================================
+// FEATURE 7: CODE COMPLEXITY ANALYZER
+// ========================================
+
+async function analyzeComplexity() {
+
+    const code = document.getElementById("codeInput").value.trim();
+    const results = document.getElementById("complexityResults");
+    const button = document.getElementById("complexityBtn");
+
+    if (!code) {
+        results.textContent = "Please enter Python code first.";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Analyzing...";
+
+    results.textContent = "Analyzing code complexity. Please wait...";
+
+    try {
+
+        const response = await fetch("/api/complexity", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                code: code
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.error || "Complexity analysis failed.");
+        }
+
+        results.textContent =
+            "CODE COMPLEXITY ANALYSIS\n\n" +
+            "Time Complexity: " + data.time_complexity + "\n\n" +
+            "Space Complexity: " + data.space_complexity + "\n\n" +
+            "Loops Detected: " + data.loops_detected + "\n\n" +
+            "Nested Loops: " + data.nested_loops + "\n\n" +
+            "Recursion Detected: " +
+            (data.recursion_detected ? "Yes" : "No") + "\n\n" +
+            "Explanation: " + data.explanation + "\n\n" +
+            "Note: " + data.note;
+
+    } catch (error) {
+
+        results.textContent =
+            "Error: " + error.message;
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Analyze Complexity";
+    }
+}
+
+// ========================================
+// FEATURE 8: CODE COMPARISON TOOL
+// ========================================
+
+async function compareCode() {
+
+    const code1 = document.getElementById("compareCode1").value.trim();
+
+    const code2 = document.getElementById("compareCode2").value.trim();
+
+    const results = document.getElementById("compareResults");
+
+    const button = document.getElementById("compareBtn");
+
+
+    // Validate both code inputs
+
+    if (!code1 || !code2) {
+
+        results.textContent =
+            "Please enter both Python programs.";
+
+        return;
+    }
+
+
+    // Disable button while comparing
+
+    button.disabled = true;
+
+    button.textContent = "Comparing...";
+
+    results.textContent =
+        "Comparing Python programs. Please wait...";
+
+
+    try {
+
+        const response = await fetch("/api/compare", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                code1: code1,
+                code2: code2
+            })
+
+        });
+
+
+        // Read server response
+
+        const responseText = await response.text();
+
+        let data;
+
+        try {
+
+            data = JSON.parse(responseText);
+
+        } catch (error) {
+
+            throw new Error(
+                "Invalid server response. Check Flask terminal."
+            );
+
+        }
+
+
+        // Check API response
+
+        if (!response.ok || data.success !== true) {
+
+            throw new Error(
+                data.error ||
+                data.message ||
+                "Code comparison failed."
+            );
+
+        }
+
+
+        // Extract comparison results
+
+        const first = data.code1;
+
+        const second = data.code2;
+
+
+        // Display comparison results
+
+        results.textContent =
+
+            "CODE COMPARISON RESULTS\n\n" +
+
+            "========== CODE 1 ==========\n\n" +
+
+            "Quality Score: " +
+            (first.quality_score ?? "Not available") + "\n\n" +
+
+            "Lines of Code: " +
+            first.lines + "\n\n" +
+
+            "Functions: " +
+            first.functions + "\n\n" +
+
+            "Loops: " +
+            first.loops + "\n\n" +
+
+            "Time Complexity: " +
+            first.time_complexity + "\n\n" +
+
+            "Space Complexity: " +
+            first.space_complexity + "\n\n" +
+
+
+            "========== CODE 2 ==========\n\n" +
+
+            "Quality Score: " +
+            (second.quality_score ?? "Not available") + "\n\n" +
+
+            "Lines of Code: " +
+            second.lines + "\n\n" +
+
+            "Functions: " +
+            second.functions + "\n\n" +
+
+            "Loops: " +
+            second.loops + "\n\n" +
+
+            "Time Complexity: " +
+            second.time_complexity + "\n\n" +
+
+            "Space Complexity: " +
+            second.space_complexity + "\n\n" +
+
+
+            "========== COMPARISON SUMMARY ==========\n\n" +
+
+            data.comparison.quality + "\n\n" +
+
+            "Better Quality: " +
+            data.comparison.better_quality + "\n\n" +
+
+            "Note: " + data.note;
+
+
+    } catch (error) {
+
+        console.error("Code Comparison Error:", error);
+
+        results.textContent =
+            "CODE COMPARISON ERROR\n\n" +
+            error.message;
+
+    } finally {
+
+        // Enable button again
+
+        button.disabled = false;
+
+        button.textContent = "Compare Code";
+
+    }
+
+}
+
+// ========================================
+// FEATURE 9: DOWNLOAD PDF REPORT
+// ========================================
+
+async function downloadAnalysisReport() {
+
+    const code = document.getElementById("codeInput").value.trim();
+
+    const button = document.getElementById("downloadReportBtn");
+    const results = document.getElementById("reportResults");
+
+    if (!code) {
+        results.textContent = "Please enter Python code first.";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Generating PDF...";
+
+    results.textContent = "Please wait. Your report is being generated.";
+
+    try {
+
+        const response = await fetch("/api/download-report", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                code: code
+            })
+        });
+
+        if (!response.ok) {
+
+            const errorData = await response.json();
+
+            throw new Error(
+                errorData.error || "PDF generation failed."
+            );
+        }
+
+        const blob = await response.blob();
+
+        const url = window.URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "PyInspect_AI_Analysis_Report.pdf";
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+        window.URL.revokeObjectURL(url);
+
+        results.textContent = "PDF report downloaded successfully!";
+
+    } catch (error) {
+
+        results.textContent = "Error: " + error.message;
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Download PDF Report";
+    }
+}
+
+

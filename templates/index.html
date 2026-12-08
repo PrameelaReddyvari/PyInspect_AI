@@ -235,48 +235,88 @@
     <!-- Feature 1: Code Analysis -->
     <div class="main-card output-section">
         <h2>1. Python Code Analysis</h2>
+
         <div id="results" class="result-card">
-            <p class="empty-message">Code analysis results will appear here.</p>
+            <p class="empty-message">
+                Code analysis results will appear here.
+            </p>
         </div>
     </div>
 
     <!-- Feature 2: AI Explanation -->
     <div class="main-card output-section">
         <h2>2. AI Explanation</h2>
+
         <div id="aiResults" class="result-card">
-            <p class="empty-message">AI explanations will appear here.</p>
+            <p class="empty-message">
+                AI explanations will appear here.
+            </p>
         </div>
     </div>
 
     <!-- Feature 3: Quality Score -->
     <div class="main-card output-section">
         <h2>3. Code Quality Score</h2>
+
         <div id="qualityResults" class="result-card">
-            <p class="empty-message">Quality score will appear here.</p>
+            <p class="empty-message">
+                Quality score will appear here.
+            </p>
         </div>
     </div>
 
     <!-- Feature 4: Execution Tracker -->
     <div class="main-card output-section">
         <h2>4. Visual Execution Tracker</h2>
+
         <div id="executionResults" class="result-card">
-            <p class="empty-message">Execution steps will appear here.</p>
+            <p class="empty-message">
+                Execution steps will appear here.
+            </p>
         </div>
     </div>
 
     <!-- Feature 5: Practice Generator -->
     <div class="main-card output-section">
         <h2>5. AI Python Practice Generator</h2>
+
         <div id="practiceResults" class="result-card">
-            <p class="empty-message">Practice questions will appear here.</p>
+            <p class="empty-message">
+                Practice questions will appear here.
+            </p>
         </div>
     </div>
 
     <!-- Feature 6: Smart Bug Predictor -->
     <div class="main-card output-section">
         <h2>6. Smart Bug Predictor</h2>
+
         <div id="bugResults" class="result-card">
-            <p class="empty-message">Potential bug detection results will appear here.</p>
+            <p class="empty-message">
+                Potential bug detection results will appear here.
+            </p>
+        </div>
+    </div>
+
+    <!-- Feature 7: Code Complexity Analyzer -->
+    <div class="main-card output-section">
+        <h2>7. Code Complexity Analyzer</h2>
+
+        <p>
+            Analyze the time and space complexity of your Python code.
+        </p>
+
+        <button
+            type="button"
+            id="complexityBtn"
+            onclick="analyzeComplexity()">
+            Analyze Complexity
+        </button>
+
+        <div id="complexityResults" class="result-card">
+            <p class="empty-message">
+                Code complexity results will appear here.
+            </p>
         </div>
     </div>
 
@@ -288,6 +328,92 @@
 
 <!-- JavaScript -->
 <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+<!-- ========================================
+     FEATURE 8: CODE COMPARISON TOOL
+======================================== -->
+
+<div class="main-card output-section">
+
+    <h2>8. Code Comparison Tool</h2>
+
+    <p>
+        Compare two Python programs and analyze their
+        code quality, structure, and complexity.
+    </p>
+
+    <!-- FIRST CODE INPUT -->
+
+    <h3>First Python Program</h3>
+
+    <textarea
+        id="compareCode1"
+        placeholder="Enter your first Python code here..."
+        rows="10"
+        spellcheck="false"></textarea>
+
+
+    <!-- SECOND CODE INPUT -->
+
+    <h3>Second Python Program</h3>
+
+    <textarea
+        id="compareCode2"
+        placeholder="Enter your second Python code here..."
+        rows="10"
+        spellcheck="false"></textarea>
+
+
+    <!-- COMPARE BUTTON -->
+
+    <button
+        type="button"
+        id="compareBtn"
+        onclick="compareCode()">
+
+        Compare Code
+
+    </button>
+
+
+    <!-- COMPARISON RESULTS -->
+
+    <div id="compareResults" class="result-card">
+
+        <p class="empty-message">
+            Code comparison results will appear here.
+        </p>
+
+    </div>
+
+</div>
+
+<!-- END OF FEATURE 8 -->
+
+<!-- ========================================
+     FEATURE 9: DOWNLOAD PDF REPORT
+======================================== -->
+
+<section class="feature-section">
+
+    <h2>9. Download Analysis Report</h2>
+
+    <p>
+        Download your Python code analysis results
+        as a professional PDF report.
+    </p>
+
+    <button
+        id="downloadReportBtn"
+        onclick="downloadAnalysisReport()">
+        Download PDF Report
+    </button>
+
+    <div id="reportResults"></div>
+
+</section>
+
+
 
 </body>
 </html>
