@@ -2,7 +2,7 @@ PyInspect AI – AI-Powered Python Code Analysis and Learning Platform
 
 PyInspect AI is a web-based Python code analysis and learning platform developed using Flask and Python. It helps developers and beginners analyze Python code, understand potential issues, evaluate code quality, and improve their programming skills.
 
-Features
+Features:
 
 Python Code Analysis – Detects syntax errors, code issues, and selected security risks.
 
@@ -22,7 +22,7 @@ Code Comparison Tool – Compares two Python programs based on quality, structur
 
 PDF Analysis Report – Generates downloadable PDF reports containing code analysis results.
 
-Technologies Used
+Technologies Used:
 
 Python
 
